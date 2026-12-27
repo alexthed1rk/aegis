@@ -231,7 +231,7 @@ finalize_hw_256x2 :: proc "contextless" (st: ^State_HW_256X2, tag: []byte, ad_le
 	}
 }
 
-@(private="file")
+@(private="file", enable_target_feature=TARGET_FEATURES_256X2)
 reset_state_hw_256x2 :: proc "contextless" (st: ^State_HW_256X2) {
 	crypto.zero_explicit(st, size_of(st^))
 }
@@ -240,6 +240,7 @@ reset_state_hw_256x2 :: proc "contextless" (st: ^State_HW_256X2) {
 // with the provided Context and iv, stores the output in dst and tag.
 //
 // dst and plaintext MUST alias exactly or not at all.
+@(enable_target_feature=TARGET_FEATURES_256X2)
 seal_hw_256x2 :: proc(ctx: ^Context, dst, tag, iv, aad, plaintext: []byte) {
 	ensure(ctx._is_initialized)
 
@@ -270,7 +271,7 @@ seal_hw_256x2 :: proc(ctx: ^Context, dst, tag, iv, aad, plaintext: []byte) {
 // fails, the destination buffer will be zeroed.
 //
 // dst and plaintext MUST alias exactly or not at all.
-@(require_results)
+@(require_results, enable_target_feature=TARGET_FEATURES_256X2)
 open_hw_256x2 :: proc(ctx: ^Context, dst, iv, aad, ciphertext, tag: []byte) -> bool {
 	ensure(ctx._is_initialized)
 

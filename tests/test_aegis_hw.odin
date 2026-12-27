@@ -185,3 +185,183 @@ test_seal_aegis_hw_256x2_2 :: proc (t: ^testing.T) {
 	testing.expectf(t, tag1 == tag1_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag1_truth, tag1)
 	testing.expectf(t, tag2 == tag2_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag2_truth, tag2)
 }
+
+@(test, enable_target_feature=aegis.TARGET_FEATURES_128X2)
+test_seal_aegis_hw_128x2_1 :: proc (t: ^testing.T) {
+	if !aegis.is_hardware_accelerated_128x2() {
+		return
+	}
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+
+	key_string := "000102030405060708090a0b0c0d0e0f"
+	iv_string  := "101112131415161718191a1b1c1d1e1f"
+
+	tag1_truth := "63117dc57756e402819a82e13eca8379"
+	tag2_truth := "b92c71fdbd358b8a4de70b27631ace90cffd9b9cfba82028412bac41b4f53759"
+
+	key_data, _ := hex.decode(transmute([]byte)key_string, context.temp_allocator)
+	iv_data,  _ := hex.decode(transmute([]byte)iv_string,  context.temp_allocator)
+
+	ctx: aegis.Context = ---
+	aegis.init(&ctx, key_data)
+
+	tag1_: [aegis.TAG_SIZE_128]byte
+	tag2_: [aegis.TAG_SIZE_256]byte
+	aegis.seal_hw_128x2(&ctx, nil, tag1_[:], iv_data, nil, nil)
+	aegis.seal_hw_128x2(&ctx, nil, tag2_[:], iv_data, nil, nil)
+
+	tag1 := string(hex.encode(tag1_[:], context.temp_allocator))
+	tag2 := string(hex.encode(tag2_[:], context.temp_allocator))
+
+	testing.expectf(t, tag1 == tag1_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag1_truth, tag1)
+	testing.expectf(t, tag2 == tag2_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag2_truth, tag2)
+}
+
+@(test, enable_target_feature=aegis.TARGET_FEATURES_128X2)
+test_seal_aegis_hw_128x2_2 :: proc (t: ^testing.T) {
+	if !aegis.is_hardware_accelerated_128x2() {
+		return
+	}
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+
+	key_string := "000102030405060708090a0b0c0d0e0f"
+	iv_string  := "101112131415161718191a1b1c1d1e1f"
+	aad_string := "0102030401020304"
+
+	msg_string := (
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"0405060704050607"
+	)
+
+	dst_string := (
+		"5795544301997f93621b278809d6331b" +
+		"3bfa6f18e90db12c4aa35965b5e98c5f" +
+		"c6fb4e54bcb6111842c20637252eff74" +
+		"7cb3a8f85b37de80919a589fe0f24872" +
+		"bc926360696739e05520647e390989e1" +
+		"eb5fd42f99678a0276a498f8c454761c" +
+		"9d6aacb647ad56be62b29c22cd4b5761" +
+		"b38f43d5a5ee062f"
+	)
+
+	tag1_truth := "1aebc200804f405cab637f2adebb6d77"
+	tag2_truth := "c471876f9b4978c44f2ae1ce770cdb11a094ee3feca64e7afcd48bfe52c60eca"
+
+	key_data, _ := hex.decode(transmute([]byte)key_string, context.temp_allocator)
+	iv_data,  _ := hex.decode(transmute([]byte)iv_string,  context.temp_allocator)
+	aad_data, _ := hex.decode(transmute([]byte)aad_string, context.temp_allocator)
+	msg_data, _ := hex.decode(transmute([]byte)msg_string, context.temp_allocator)
+	dst_data, _ := hex.decode(transmute([]byte)dst_string, context.temp_allocator)
+
+	ctx: aegis.Context = ---
+	aegis.init(&ctx, key_data)
+
+	tag1_: [aegis.TAG_SIZE_128]byte
+	tag2_: [aegis.TAG_SIZE_256]byte
+	aegis.seal_hw_128x2(&ctx, dst_data, tag1_[:], iv_data, aad_data, msg_data)
+	aegis.seal_hw_128x2(&ctx, dst_data, tag2_[:], iv_data, aad_data, msg_data)
+
+	tag1 := string(hex.encode(tag1_[:], context.temp_allocator))
+	tag2 := string(hex.encode(tag2_[:], context.temp_allocator))
+
+	testing.expectf(t, tag1 == tag1_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag1_truth, tag1)
+	testing.expectf(t, tag2 == tag2_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag2_truth, tag2)
+}
+
+@(test, enable_target_feature=aegis.TARGET_FEATURES_128X4)
+test_seal_aegis_hw_128x4_1 :: proc (t: ^testing.T) {
+	if !aegis.is_hardware_accelerated_128x4() {
+		return
+	}
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+
+	key_string := "000102030405060708090a0b0c0d0e0f"
+	iv_string  := "101112131415161718191a1b1c1d1e1f"
+
+	tag1_truth := "5bef762d0947c00455b97bb3af30dfa3"
+	tag2_truth := "a4b25437f4be93cfa856a2f27e4416b42cac79fd4698f2cdbe6af25673e10a68"
+
+	key_data, _ := hex.decode(transmute([]byte)key_string, context.temp_allocator)
+	iv_data,  _ := hex.decode(transmute([]byte)iv_string,  context.temp_allocator)
+
+	ctx: aegis.Context = ---
+	aegis.init(&ctx, key_data)
+
+	tag1_: [aegis.TAG_SIZE_128]byte
+	tag2_: [aegis.TAG_SIZE_256]byte
+	aegis.seal_hw_128x4(&ctx, nil, tag1_[:], iv_data, nil, nil)
+	aegis.seal_hw_128x4(&ctx, nil, tag2_[:], iv_data, nil, nil)
+
+	tag1 := string(hex.encode(tag1_[:], context.temp_allocator))
+	tag2 := string(hex.encode(tag2_[:], context.temp_allocator))
+
+	testing.expectf(t, tag1 == tag1_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag1_truth, tag1)
+	testing.expectf(t, tag2 == tag2_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag2_truth, tag2)
+}
+
+@(test, enable_target_feature=aegis.TARGET_FEATURES_128X4)
+test_seal_aegis_hw_128x4_2 :: proc (t: ^testing.T) {
+	if !aegis.is_hardware_accelerated_128x4() {
+		return
+	}
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+
+	key_string := "000102030405060708090a0b0c0d0e0f"
+	iv_string  := "101112131415161718191a1b1c1d1e1f"
+	aad_string := "0102030401020304"
+
+	msg_string := (
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"04050607040506070405060704050607" +
+		"0405060704050607"
+	)
+
+	dst_string := (
+		"e836118562f4479c9d35c17356a83311" +
+		"4c21f9aa39e4dda5e5c87f4152a00fce" +
+		"9a7c38f832eafe8b1c12f8a7cf12a81a" +
+		"1ad8a9c24ba9dedfbdaa586ffea67ddc" +
+		"801ea97d9ab4a872f42d0e352e2713da" +
+		"cd609f9442c17517c5a29daf3e2a3fac" +
+		"4ff6b1380c4e46df7b086af6ce6bc1ed" +
+		"594b8dd64aed2a7e"
+	)
+
+	tag1_truth := "0e56ab94e2e85db80f9d54010caabfb4"
+	tag2_truth := "69abf0f64a137dd6e122478d777e98bc422823006cf57f5ee822dd78397230b2"
+
+	key_data, _ := hex.decode(transmute([]byte)key_string, context.temp_allocator)
+	iv_data,  _ := hex.decode(transmute([]byte)iv_string,  context.temp_allocator)
+	aad_data, _ := hex.decode(transmute([]byte)aad_string, context.temp_allocator)
+	msg_data, _ := hex.decode(transmute([]byte)msg_string, context.temp_allocator)
+	dst_data, _ := hex.decode(transmute([]byte)dst_string, context.temp_allocator)
+
+	ctx: aegis.Context = ---
+	aegis.init(&ctx, key_data)
+
+	tag1_: [aegis.TAG_SIZE_128]byte
+	tag2_: [aegis.TAG_SIZE_256]byte
+	aegis.seal_hw_128x4(&ctx, dst_data, tag1_[:], iv_data, aad_data, msg_data)
+	aegis.seal_hw_128x4(&ctx, dst_data, tag2_[:], iv_data, aad_data, msg_data)
+
+	tag1 := string(hex.encode(tag1_[:], context.temp_allocator))
+	tag2 := string(hex.encode(tag2_[:], context.temp_allocator))
+
+	testing.expectf(t, tag1 == tag1_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag1_truth, tag1)
+	testing.expectf(t, tag2 == tag2_truth, "crypto/aegis: expected: %s for seal, but got %s instead", tag2_truth, tag2)
+}

@@ -1,4 +1,4 @@
-# AEGIS-256X AEAD
+# AEGIS-128X and AEGIS-256X AEAD
 Authenticated Encryption Algorithms
 
 - **Specification:** [https://www.rfc-editor.org/rfc/rfc10032](https://www.rfc-editor.org/rfc/rfc10032)

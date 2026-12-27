@@ -1,5 +1,5 @@
 /*
-`AEGIS-256X` AEAD algorithms.
+`AEGIS-128X` and `AEGIS-256X` AEAD algorithms.
 
 Where AEAD stands for Authenticated Encryption with Additional Data.
 
@@ -10,14 +10,24 @@ package aegis
 
 import "core:crypto"
 
+// KEY_SIZE_128 is the AEGIS-128X key size in bytes.
+KEY_SIZE_128 :: 16
 // KEY_SIZE_256 is the AEGIS-256X key size in bytes.
 KEY_SIZE_256 :: 32
+// IV_SIZE_128 is the AEGIS-128X IV size in bytes.
+IV_SIZE_128 :: 16
 // IV_SIZE_256 is the AEGIS-256X IV size in bytes.
 IV_SIZE_256  :: 32
 // TAG_SIZE_128 is the AEGIS-256X 128-bit tag size in bytes.
 TAG_SIZE_128 :: 16
 // TAG_SIZE_256 is the AEGIS-256X 256-bit tag size in bytes.
 TAG_SIZE_256 :: 32
+
+@(private)
+_RATE_128X2 :: 64
+
+@(private)
+_RATE_128X4 :: 128
 
 @(private)
 _RATE_256X4 :: 64
@@ -40,6 +50,7 @@ _C1 := [16]byte {
 // Context is a keyed AEGIS-256X instance.
 Context :: struct {
 	_key:            [KEY_SIZE_256]byte,
+	_key_len:        int,
 	_is_initialized: bool,
 }
 
@@ -51,7 +62,13 @@ _validate_common_slice_sizes :: proc (ctx: ^Context, tag, iv, aad, text: []byte)
 		panic("crypto/aegis: invalid tag size")
 	}
 
-	iv_ok := len(iv) == IV_SIZE_256
+	iv_ok: bool
+	switch ctx._key_len {
+	case KEY_SIZE_128:
+		iv_ok = len(iv) == IV_SIZE_128
+	case KEY_SIZE_256:
+		iv_ok = len(iv) == IV_SIZE_256
+	}
 	ensure(iv_ok,"crypto/aegis: invalid IV size")
 
 	#assert(size_of(int) == 8 || size_of(int) <= 4)
@@ -62,7 +79,14 @@ _validate_common_slice_sizes :: proc (ctx: ^Context, tag, iv, aad, text: []byte)
 }
 
 init :: proc(ctx: ^Context, key: []byte) {
+	switch len(key) {
+	case KEY_SIZE_128, KEY_SIZE_256:
+	case:
+		panic("crypto/aegis: invalid key size")
+	}
+
 	copy(ctx._key[:], key)
+	ctx._key_len = len(key)
 	ctx._is_initialized = true
 }
 
@@ -70,5 +94,6 @@ init :: proc(ctx: ^Context, key: []byte) {
 // re-initialized to be used again.
 reset :: proc "contextless" (ctx: ^Context) {
 	crypto.zero_explicit(&ctx._key, len(ctx._key))
+	ctx._key_len = 0
 	ctx._is_initialized = false
 }

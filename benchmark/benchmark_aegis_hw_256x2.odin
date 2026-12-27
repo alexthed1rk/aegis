@@ -97,7 +97,7 @@ benchmark_aegis_hw_256x2 :: proc(t: ^testing.T) {
 	log_table(&tbl)
 }
 
-@(private = "file", enable_target_feature=aegis.TARGET_FEATURES_256X2)
+@(private="file", enable_target_feature=aegis.TARGET_FEATURES_256X2)
 do_bench_aegis_hw_256x2_1 :: proc(
 	options: ^time.Benchmark_Options,
 	allocator := context.allocator,
@@ -120,7 +120,7 @@ do_bench_aegis_hw_256x2_1 :: proc(
 	return
 }
 
-@(private = "file", enable_target_feature=aegis.TARGET_FEATURES_256X2)
+@(private="file", enable_target_feature=aegis.TARGET_FEATURES_256X2)
 do_bench_aegis_hw_256x2_2 :: proc(
 	options: ^time.Benchmark_Options,
 	allocator := context.allocator,
